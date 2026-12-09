@@ -1,0 +1,7 @@
+rg_venv/
+__pychache__/
+
+datasets/
+
+*.mp4
+*.avi
