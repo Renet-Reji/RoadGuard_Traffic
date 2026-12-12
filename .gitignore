@@ -1,7 +1,8 @@
 rg_venv/
 __pychache__/
-
+data/
 datasets/
+models/
 
 *.mp4
 *.avi
