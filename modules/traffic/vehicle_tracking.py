@@ -20,7 +20,7 @@ def load_roi_zones(config_path="config/roi_config.json"):
 class VehicleTracker:
     def __init__(
         self,
-        model_path="models/yolo11n.pt",
+        model_path="models/yolo11s.pt",
         tracker_cfg="config/bytetrack_roadguard.yaml",
         roi_config="config/roi_config.json",
         device=0,
@@ -70,8 +70,17 @@ class VehicleTracker:
                     continue
 
                 x1, y1, x2, y2 = map(int, box)
-                if (x2 - x1) < 35 or (y2 - y1) < 35:
-                    continue
+                width = x2 - x1
+                height = y2 - y1
+
+                # Class-aware size filter: motorcycles are narrow, so allow smaller boxes for class 3
+                if cls_id == 3:
+                    if width < 12 or height < 15:
+                        continue
+                else:
+                    # Keep stricter size filter for cars, buses, and trucks to avoid horizon flicker
+                    if width < 35 or height < 35:
+                        continue
 
                 cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
                 zone = self._get_zone(cx, cy)
@@ -99,7 +108,7 @@ if __name__ == "__main__":
         raise FileNotFoundError(f"Video not found at {video_path}")
 
     cap.read()  # Skip frame 1 in case it is corrupted
-    tracker = VehicleTracker(model_path="models/yolo11n.pt", device=0)
+    tracker = VehicleTracker(model_path="models/yolo11s.pt", device=0)
     prev_time = time.time()
     frame_count = 0
 

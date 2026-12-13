@@ -1,5 +1,5 @@
 rg_venv/
-__pychache__/
+__pycache__/
 data/
 datasets/
 models/
