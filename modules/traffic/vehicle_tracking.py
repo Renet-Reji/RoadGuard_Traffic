@@ -13,7 +13,7 @@ CLASS_MIN_CONF = {
     2: 0.35,  # car
     3: 0.25,  # motorcycle (kept lower because two-wheelers are small on CCTV)
     5: 0.50,  # bus (large vehicle, real buses score higher than roadside structures)
-    7: 0.50,  # truck (filters out guardrails/barriers mistaken for trailers)
+    7: 0.55,  # truck (filters out guardrails/barriers mistaken for trailers)
 }
 
 # Per-class minimum (width, height) in pixels to ignore tiny horizon noise
