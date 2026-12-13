@@ -241,7 +241,7 @@ if __name__ == "__main__":
             )
 
         cv2.imshow("RoadGuard - Step 3: Queue & Wait Tracking", annotated)
-        if cv2.waitKey(30) & 0xFF == ord("q"):
+        if cv2.waitKey(1) & 0xFF == ord("q"):
             break
 
     cap.release()

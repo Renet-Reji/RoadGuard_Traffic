@@ -5,8 +5,24 @@ import cv2
 import numpy as np
 from ultralytics import YOLO
 
-# COCO vehicle classes: 1=bicycle, 2=car, 3=motorcycle, 5=bus, 7=truck
-VEHICLE_CLASSES = [1, 2, 3, 5, 7]
+# COCO vehicle classes: 2=car, 3=motorcycle, 5=bus, 7=truck
+VEHICLE_CLASSES = [2, 3, 5, 7]
+
+# Per-class minimum confidence scores (keeps bikes sensitive, blocks guardrail-as-truck errors)
+CLASS_MIN_CONF = {
+    2: 0.35,  # car
+    3: 0.25,  # motorcycle (kept lower because two-wheelers are small on CCTV)
+    5: 0.50,  # bus (large vehicle, real buses score higher than roadside structures)
+    7: 0.50,  # truck (filters out guardrails/barriers mistaken for trailers)
+}
+
+# Per-class minimum (width, height) in pixels to ignore tiny horizon noise
+CLASS_MIN_SIZE = {
+    2: (35, 35),  # car
+    3: (12, 15),  # motorcycle (narrower box allowed)
+    5: (40, 40),  # bus
+    7: (40, 40),  # truck
+}
 
 
 def load_roi_zones(config_path="config/roi_config.json"):
@@ -66,22 +82,25 @@ class VehicleTracker:
             confs = result.boxes.conf.cpu().tolist()
 
             for box, track_id, cls_id, conf in zip(boxes, ids, classes, confs):
+                # Skip any class outside our vehicle list
                 if cls_id not in VEHICLE_CLASSES:
+                    continue
+
+                # Skip detections that fall below their class-specific confidence bar
+                min_conf = CLASS_MIN_CONF.get(cls_id, 0.35)
+                if conf < min_conf:
                     continue
 
                 x1, y1, x2, y2 = map(int, box)
                 width = x2 - x1
                 height = y2 - y1
 
-                # Class-aware size filter: motorcycles are narrow, so allow smaller boxes for class 3
-                if cls_id == 3:
-                    if width < 12 or height < 15:
-                        continue
-                else:
-                    # Keep stricter size filter for cars, buses, and trucks to avoid horizon flicker
-                    if width < 35 or height < 35:
-                        continue
+                # Skip detections smaller than their class-specific pixel size
+                min_w, min_h = CLASS_MIN_SIZE.get(cls_id, (35, 35))
+                if width < min_w or height < min_h:
+                    continue
 
+                # Compute bounding box center and check if it falls inside an ROI zone
                 cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
                 zone = self._get_zone(cx, cy)
                 if zone is None:

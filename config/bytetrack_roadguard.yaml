@@ -1,7 +1,7 @@
 tracker_type: bytetrack
-track_high_thresh: 0.35   # Lowered from 0.45 so bikes/scooters can start tracks
-track_low_thresh: 0.10    # Keeps existing tracks alive during brief occlusions
-new_track_thresh: 0.45    # Lowered from 0.50 to accept two-wheeler confidence scores
-track_buffer: 90          # Holds lost IDs for ~2 seconds at 30 FPS
+track_high_thresh: 0.25   # Lowered from 0.40 so smaller motorcycles can start tracks
+track_low_thresh: 0.10    # Keeps existing tracks alive during brief blurs/occlusions
+new_track_thresh: 0.30    # Lowered from 0.45; ROI polygon now handles background noise
+track_buffer: 60          # Holds lost IDs for ~2 seconds at 30 FPS
 match_thresh: 0.80
 fuse_score: True
